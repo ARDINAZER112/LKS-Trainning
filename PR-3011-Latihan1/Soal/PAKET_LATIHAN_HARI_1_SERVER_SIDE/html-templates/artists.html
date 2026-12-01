@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artists — NusantaFest 2026 Admin</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">NUSANTAFEST 2026</div>
+      <nav class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/concerts">Concerts</a>
+        <a href="/venues">Venues</a>
+        <a href="/artists" class="active">Artists</a>
+      </nav>
+    </div>
+    <form method="POST" action="/logout">
+      <button type="submit" class="btn-logout">Logout</button>
+    </form>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Daftar Penampil (Artists)</h1>
+      <p>Seluruh musisi dan penampil yang berpartisipasi pada NusantaFest 2026</p>
+    </div>
+
+    <div class="artists-grid" id="artists-grid">
+      <div class="artist-card">
+        <img src="https://api.dicebear.com/7.x/initials/svg?seed=SO7&backgroundColor=1e3a8a" alt="Sheila On 7" />
+        <h3>Sheila On 7</h3>
+        <p style="font-size:13px;color:#64748b;">Pop Rock</p>
+        <span class="code">SO7</span>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
