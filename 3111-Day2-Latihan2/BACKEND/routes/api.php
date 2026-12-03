@@ -14,14 +14,14 @@ Route::prefix("v1")->group(function () {
         Route::get('books', [BookController::class,'index']);
         Route::get('books/{slug}', [BookController::class,'show']);
         Route::get('loans', [LoanController::class,'index']);
-        Route::get('loans/{slug}', [LoanController::class,'show']);
+        Route::get('loans/{code}', [LoanController::class,'show']);
 
         Route::middleware('role:admin')->group(function () {
             Route::post('books', [BookController::class,'store']);
             Route::put('books/{slug}', [BookController::class,'update']);
             Route::delete('books/{slug}', [BookController::class,'destroy']);
             Route::post('books/{slug}/restock', [BookController::class,'restock']);
-            Route::post('loans/{slug}/return', [LoanController::class,'returnBook']);
+            Route::post('loans/{code}/return', [LoanController::class,'returnBook']);
             Route::post('report/summary', [LoanController::class,'summary']);
     });
     Route::post('loans', [LoanController::class,'store'])->middleware('role:member');
