@@ -17,7 +17,7 @@ class LoanController extends Controller
     {
         $query = Loan::with('items.book.categories');
 
-        if ($request->user()->role('member')) {
+        if ($request->user()->role === 'member') {
         $query->where('user_id', $request->user()->id);
         }
 
@@ -40,9 +40,9 @@ class LoanController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'loans_day'=> 'required|integer|between:1,14',
+            'loan_days'=> 'required|integer|between:1,14',
             'items' => 'required|array|min:1|max:5',
-            'items.*.book_id' => 'required|integer|district|exists:book,id',
+            'items.*.book_id' => 'required|integer|distinct|exists:books,id',
             'items.*.qty' => 'required|integer|min:1|max:3',
         ]);
 
@@ -91,7 +91,7 @@ class LoanController extends Controller
         return response()->json([
             'status'=> 'success',
             'message'=> 'Loan created successful',
-            'data' => $loan->load('item.book.categories'),
+            'data' => $loan->load('items.book.categories'),
         ], 201);
     }
 
@@ -100,7 +100,7 @@ class LoanController extends Controller
      */
     public function show(Loan $loan, $code)
     {
-        $loan = $loan->where('items.book.categories')->where('code', $code)->first();
+        $loan = $loan->with('items.book.categories')->where('code', $code)->first();
 
         if (!$loan) {
             return response()->json([
