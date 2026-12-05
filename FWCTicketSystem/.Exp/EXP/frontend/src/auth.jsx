@@ -1,0 +1,23 @@
+import { createContext, useContext, useState } from "react";
+import { api, clearSession, getToken, getUser, saveSession } from "./api";
+
+const AuthContext = createContext(null);
+export const useAuth = () => useContext(AuthContext);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(getToken() ? getUser() : null);
+
+  const login = async (email, password) => {
+    const data = await api("/login", { method: "POST", body: { email, password } });
+    saveSession(data.user);
+    setUser(getUser());
+  };
+
+  const logout = async () => {
+    try { await api("/logout", { method: "POST" }); } catch { /* token sudah tidak valid */ }
+    clearSession();
+    setUser(null);
+  };
+
+  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
+}

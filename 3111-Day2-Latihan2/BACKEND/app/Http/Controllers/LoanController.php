@@ -7,6 +7,7 @@ use App\Models\Book;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class LoanController extends Controller
 {
@@ -25,12 +26,19 @@ class LoanController extends Controller
             $query->where('status', $request->status);
         }
 
-        $loans = $query->orderBy('id', 'desc')->paginate($request->per_page ?? 10);
+        $perPage = max(1, min((int) $request->input('per_page', 10), 50));
+        $loans = $query->orderBy('id', 'desc')->paginate($perPage);
 
         return response()->json([
             'status'    => 'success',
             'message'   => 'Get all loans successful',
             'data'      => $loans->items(),
+            'meta'      => [
+                'current_page' => $loans->currentPage(),
+                'last_page' => $loans->lastPage(),
+                'per_page' => $loans->perPage(),
+                'total' => $loans->total(),
+            ],
         ], 200);
     }
 
@@ -98,9 +106,9 @@ class LoanController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Loan $loan, $code)
+    public function show(string $code)
     {
-        $loan = $loan->with('items.book.categories')->where('code', $code)->first();
+        $loan = Loan::with('items.book.categories')->where('code', $code)->first();
 
         if (!$loan) {
             return response()->json([
@@ -109,9 +117,11 @@ class LoanController extends Controller
             ], 404);
         }
 
+        Gate::authorize('view', $loan);
+
         return response()->json([
             'status'=> 'success',
-            'message'=> 'Get all loans successful',
+            'message'=> 'Get loan successful',
             'data'=> $loan
             ],200);
     }
@@ -131,7 +141,7 @@ class LoanController extends Controller
         //
     }
 
-    public function returnBook($code) {
+    public function returnBook(string $code) {
         $loan = Loan::with('items')->where('code', $code)->first();
 
         if (!$loan) {
@@ -165,8 +175,8 @@ class LoanController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message'=> 'Loan rerturned successful',
-            'data' => $loan->fresh('item.book'),
+            'message'=> 'Loan returned successful',
+            'data' => $loan->fresh('items.book'),
             ],200);
     }
 
@@ -177,7 +187,7 @@ class LoanController extends Controller
 
         $tobBooks = DB::table('loan_items')
         ->join('books', 'books.id', '=', 'loan_items.book_id')
-        ->select('books.id', 'books.title', DB::raw('SUM(loan_time.qty) as total_borrowed'))
+        ->select('books.id', 'books.title', DB::raw('SUM(loan_items.qty) as total_borrowed'))
         ->groupBy('books.id', 'books.title')
         ->orderByDesc('total_borrowed')
         ->limit(5)

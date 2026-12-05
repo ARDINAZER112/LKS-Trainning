@@ -4,10 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
-use PHPUnit\Framework\MockObject\Stub\ReturnStub;
 
 class BookController extends Controller
 {
@@ -22,13 +19,13 @@ class BookController extends Controller
         ];
     }
 
-    public function makeSlug($title, $ignoreId = null) {
+    private function makeSlug(string $title, $ignoreId = null) {
         $base = Str::slug($title);
         $slug = $base;
         $i = 2;
 
         while (Book::where('slug', $slug)
-            ->when($ignoreId, fn ($q) => $q->where('id', '!='))
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
         ->exists()){
             $slug = $base .'-'. $i++;
         }
@@ -55,7 +52,7 @@ class BookController extends Controller
             });
         }
 
-        if ($request->available_only) {
+        if ($request->boolean('available_only')) {
             $query->where('stock', '>', 0);
         }
 
@@ -100,7 +97,7 @@ class BookController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Book $book, Request $request, string $slug)
+    public function show(string $slug)
     {
         $book = Book::with('categories')->where('slug', $slug)->first();
 
@@ -121,7 +118,7 @@ class BookController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Book $book, string $slug)
+    public function update(Request $request,string $slug)
     {
         $book = Book::where('slug', $slug)->first();
 
@@ -151,7 +148,7 @@ class BookController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Book $book, string $slug)
+    public function destroy(string $slug)
     {
         $book = Book::where('slug', $slug)->first();
 
@@ -176,14 +173,13 @@ class BookController extends Controller
         $book->categories()->detach();
         $book->delete();
 
-        $book->delete();
         return response()->json([
             'status'=> 'success',
             'message'=> 'Book deleted successful',
         ], 200);
     }
 
-    public function restock(Request $request, $slug) {
+    public function restock(Request $request, string $slug) {
         $book = Book::where('slug',$slug)->first();
 
         if (! $book) {
@@ -201,6 +197,7 @@ class BookController extends Controller
         return response()->json([
             'status'=> 'success',
             'message'=> 'Restock successful',
+            'data' => $book->fresh(),
             ],200);
     }
 }

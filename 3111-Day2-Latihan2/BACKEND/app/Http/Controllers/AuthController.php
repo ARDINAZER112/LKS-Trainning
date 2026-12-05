@@ -9,15 +9,8 @@ use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
-    // public function handle(Request $request, Closure $next, string $role)
-    // {
-    //     if ($request->user()->role != $role) {
-    //         return response()->json(['message' => 'Forbidden'], 403);
-    //     }
-    // }
-
     public function login(Request $request){
-        $validator = validator::make($request->all(), [
+        $validator = Validator::make($request->all(), [
             'email' => 'required',
             'password' => 'required',
             ]);

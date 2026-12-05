@@ -18,7 +18,7 @@ class Loan extends Model
     'fine',
  ];
 
- public function casts(): array
+ protected function casts(): array
  {
     return [
         'borrowed_at'   => 'datetime:Y-m-d H:i:s',

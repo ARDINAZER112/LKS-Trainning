@@ -24,7 +24,7 @@ use HasApiTokens;
     ];
 
     public function loan() {
-        return $this->belongsTo(LoanItems::class);
+        return $this->hasMany(LoanItems::class);
     }
 
     /**
