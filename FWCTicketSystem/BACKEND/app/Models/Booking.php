@@ -6,21 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
 {
-     protected $table = "bookings";
+    protected $guarded = [];
 
-     protected $fillable = [
-     'user_id',
-     'fixture_ticket_id',
-     'booking_reference',
-     'currency',
-     'quantity',
-     'subtotal_amount',
-     'service_fee',
-     'total_amount',
-     'payment_status',
-     'payment_expire_at',
-     'payment_paid_at',
-     'updated_at',
-     'created_at',
-     ];
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function fixtureTicket()
+    {
+        return $this->belongsTo(FixtureTicket::class);
+    }
 }

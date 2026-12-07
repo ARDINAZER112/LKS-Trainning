@@ -3,35 +3,30 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Fixture extends Model
 {
-    protected $table = "fixtures";
-    protected $fillable = [
-        'stage',
-        'match_datetime',
-    ];
-    // protected $guarded = ['id'];
+    public $timestamps = false;
+    protected $guarded = [];
 
-public function homeTeam(): BelongsTo
+
+    public function homeTeam()
     {
         return $this->belongsTo(Team::class, 'home_team_id');
     }
 
-    public function awayTeam(): BelongsTo
+    public function awayTeam()
     {
         return $this->belongsTo(Team::class, 'away_team_id');
     }
 
-    public function stadium(): BelongsTo
+    public function stadium()
     {
-        return $this->belongsTo(Stadium::class, 'stadium_id');
+        return $this->belongsTo(Stadium::class);
     }
 
-    public function fixtureTickets(): HasMany
+    public function fixtureTickets()
     {
-        return $this->hasMany(FixtureTicket::class);
+        return $this->hasMany(FixtureTicket::class)->orderBy('id');
     }
 }

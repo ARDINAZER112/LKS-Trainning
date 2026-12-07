@@ -17,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
-        $middleware->api(prepend:[\App\Http\Middleware\ForceJson::class]);
+        $middleware->api(prepend: [\App\Http\Middleware\ForceJson::class]);
         $middleware->appendToGroup('api', \App\Http\Middleware\ExpirePendingBookings::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\ExpirePendingBookings::class);
     })
@@ -25,10 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // ERR401
         $exceptions->render(function (AuthenticationException $e, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json([
-                    'status' => 'error',
-                    'message'=> 'Authentication Required'
-                    ], 401);
+                return response()->json(['status' => 'error', 'message' => 'Authentication required'], 401);
             }
         });
 
@@ -36,24 +33,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (ValidationException $e, Request $request) {
             if ($request->is('api/*')) {
                 $errors = [];
-                foreach ($e->errors() as $field => $message) {
-                    $errors[$field] = array_map(fn ($m) => rtrim($m,'.'), $message);
+                foreach ($e->errors() as $field => $messages) {
+                    $errors[$field] = array_map(fn ($m) => rtrim($m, '.'), $messages);
                 }
+
                 return response()->json([
-                    'status'=> 'error',
-                    'message'=> 'Invalid request data',
-                    'errors'=> $errors
-                    ],422);
+                    'status' => 'error',
+                    'message' => 'Invalid request data',
+                    'errors' => $errors,
+                ], 422);
             }
         });
 
-        // ERR404 - NotFound
+        // ERR404
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
             if ($request->is('api/*')) {
-                return response()->json([
-                    'status'=> 'error',
-                    'message'=> 'Resource not found',
-                ]);
+                return response()->json(['status' => 'error', 'message' => 'Resource not found'], 404);
             }
         });
     })->create();

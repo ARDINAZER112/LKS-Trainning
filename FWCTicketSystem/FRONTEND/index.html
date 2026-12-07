@@ -2,11 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend3111</title>
+    <title>FWC26 Tickets</title>
+    <script src="/js/tailwindcss.js"></script>
+    <script src="/js/tailwind-config.js"></script>
+    <style>
+      .ticket-perforation { border-top: 2px dashed #C9D1C2; }
+      .barcode {
+        background-image: repeating-linear-gradient(90deg, #101410 0px, #101410 2px, transparent 2px, transparent 5px, #101410 5px, #101410 6px, transparent 6px, transparent 10px);
+        height: 40px;
+      }
+    </style>
   </head>
-  <body>
+  <body class="min-h-screen bg-floodlight text-ink antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

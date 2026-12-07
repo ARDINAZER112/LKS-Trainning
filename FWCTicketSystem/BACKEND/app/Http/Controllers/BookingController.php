@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\FixtureTicket;
 use App\Services\BookingService;
@@ -21,6 +20,7 @@ class BookingController extends Controller
 
     public function index(Request $request)
     {
+        // Urutan id ascending (default). Ganti ke ->orderByDesc('id') bila ingin terbaru dulu.
         $bookings = Booking::with(self::WITH)
             ->where('user_id', $request->user()->id)
             ->orderBy('id')
@@ -32,7 +32,24 @@ class BookingController extends Controller
             'status' => 'success',
             'message' => 'Bookings retrieved successfully',
             'data' => ['bookings' => $bookings],
-        ], 200);
+        ]);
+    }
+
+    public function show(Request $request, int $booking)
+    {
+        $booking = Booking::with(self::WITH)
+            ->where('user_id', $request->user()->id)
+            ->find($booking);
+
+        if (! $booking) {
+            return response()->json(['status' => 'error', 'message' => 'Booking not found'], 404);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Booking details retrieved successfully',
+            'data' => ['booking' => Present::booking($booking, true)],
+        ]);
     }
 
     public function store(Request $request)
@@ -43,11 +60,9 @@ class BookingController extends Controller
         ]);
 
         $booking = DB::transaction(function () use ($data, $request) {
-            $ticket = FixtureTicket::where('id', $data['fixture_ticket_id'])
-                ->lockForUpdate()
-                ->first();
+            $ticket = FixtureTicket::whereKey($data['fixture_ticket_id'])->lockForUpdate()->first();
 
-            if (!$ticket || $ticket->remaining_quota < $data['quantity']) {
+            if ($ticket->remaining_quota < $data['quantity']) {
                 return null;
             }
 
@@ -58,7 +73,7 @@ class BookingController extends Controller
             $booking = Booking::create([
                 'user_id' => $request->user()->id,
                 'fixture_ticket_id' => $ticket->id,
-                'booking_reference' => 'TMP-' . uniqid(),
+                'booking_reference' => 'TMP-'.uniqid(),
                 'currency' => $ticket->currency,
                 'quantity' => $data['quantity'],
                 'subtotal_amount' => $subtotal,
@@ -69,7 +84,9 @@ class BookingController extends Controller
             ]);
 
             $booking->update([
-                'booking_reference' => 'BK-' . $now->copy()->setTimezone(Present::TZ)->format('Ymd') . '-' . str_pad((string) $booking->id, 4, '0', STR_PAD_LEFT),
+                'booking_reference' => 'BK-'
+                    .$now->copy()->setTimezone(Present::TZ)->format('ymd')
+                    .'-'.str_pad((string) $booking->id, 4, '0', STR_PAD_LEFT),
             ]);
 
             $ticket->decrement('remaining_quota', $data['quantity']);
@@ -77,11 +94,8 @@ class BookingController extends Controller
             return $booking->fresh();
         });
 
-        if (!$booking) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Not enough quota available',
-            ], 409);
+        if (! $booking) {
+            return response()->json(['status' => 'error', 'message' => 'Not enough quota available'], 409);
         }
 
         return response()->json([
@@ -90,26 +104,4 @@ class BookingController extends Controller
             'data' => ['booking' => Present::createdBooking($booking)],
         ], 201);
     }
-
-    public function show(int $booking, Request $request)
-    {
-        $booking = Booking::with(self::WITH)
-            ->where('user_id', $request->user()->id)
-            ->find($booking);
-
-        if (!$booking) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Booking not found',
-            ], 404);
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Booking details retrieved successfully',
-            'data' => [
-                'booking' => Present::booking($booking, true),
-            ],
-        ], 200);
-   }
 }

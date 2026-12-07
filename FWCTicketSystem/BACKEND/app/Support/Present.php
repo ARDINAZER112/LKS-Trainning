@@ -6,7 +6,6 @@ use App\Models\Booking;
 use App\Models\Fixture;
 use App\Models\FixtureTicket;
 use Carbon\Carbon;
-use App\Http\Controllers\FixtureController;
 
 class Present
 {
@@ -25,18 +24,18 @@ class Present
     {
         if ($value === null) {
             return null;
-    }
+        }
 
-    return Carbon::parse($value, 'UTC')->utc()->format('Y-m-d\TH:i:s.u\Z');
+        return Carbon::parse($value, 'UTC')->utc()->format('Y-m-d\TH:i:s.u\Z');
     }
 
     public static function num($v)
     {
         if ($v === null) {
             return null;
-    }
+        }
 
-    return floor($v) == $v ? (int) $v : (float) $v;
+        return floor($v) == $v ? (int) $v : (float) $v;
     }
 
     public static function team($t): array
@@ -49,9 +48,10 @@ class Present
         return ['id' => $s->id, 'name' => $s->name, 'city' => $s->city, 'capacity' => $s->capacity];
     }
 
-    public static function fixture(Fixture $f){
+    public static function fixture(Fixture $f): array
+    {
         return [
-            'id'=> $f->id,
+            'id' => $f->id,
             'stage' => $f->stage,
             'match_datetime' => self::jakarta($f->getRawOriginal('match_datetime')),
             'home_team' => self::team($f->homeTeam),
@@ -60,22 +60,18 @@ class Present
         ];
     }
 
-    public static function fixtureTickets(FixtureTicket $t): array
+    public static function fixtureTicket(FixtureTicket $t): array
     {
         $out = [
-            'id'=> $t->id,
+            'id' => $t->id,
             'currency' => $t->currency,
             'price' => self::num($t->price),
             'quota' => $t->quota,
             'remaining_quota' => $t->remaining_quota,
         ];
-
-        if ($t->relationLoaded('stadiumSection')){
+        if ($t->relationLoaded('stadiumSection')) {
             $s = $t->stadiumSection;
-            $out['stadium_section'] = [
-                'id' => $s->id,
-                'name' => $s->name,
-                'capacity' => $s->capacity];
+            $out['stadium_section'] = ['id' => $s->id, 'name' => $s->name, 'capacity' => $s->capacity];
         }
 
         return $out;
@@ -84,12 +80,13 @@ class Present
     public static function fixtureDetail(Fixture $f): array
     {
         $data = self::fixture($f);
-        $data['fixture_tickets'] = $f->fixtureTickets->map(fn ($t) => self::fixtureTickets($t))->values()->all();
+        $data['fixture_tickets'] = $f->fixtureTickets->map(fn ($t) => self::fixtureTicket($t))->values()->all();
 
         return $data;
     }
 
-public static function booking(Booking $b, bool $withTicket = false): array
+    /** Bentuk booking untuk GET /bookings, GET /bookings/:id dan webhook. */
+    public static function booking(Booking $b, bool $withTicket = false): array
     {
         $out = [
             'id' => $b->id,
@@ -122,7 +119,8 @@ public static function booking(Booking $b, bool $withTicket = false): array
         return $out;
     }
 
-     public static function createdBooking(Booking $b): array
+    /** Respons POST /bookings (payment_expired_at berformat ISO Z). */
+    public static function createdBooking(Booking $b): array
     {
         return [
             'id' => $b->id,

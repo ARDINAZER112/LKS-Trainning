@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Stadium extends Model
 {
-    protected $table = "stadiums";
-    protected $fillable = [
-        'name',
-        'city',
-        'capacity',
-    ];
+    public $timestamps = false;
+    protected $guarded = [];
+
+    public function sections()
+    {
+        return $this->hasMany(StadiumSection::class)->orderBy('id');
+    }
 }

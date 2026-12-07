@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
@@ -12,37 +12,33 @@ use App\Support\Present;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+
 class AdminController extends Controller
 {
     private const MATCH_MINUTES = 120;
-    public function loginForm(){
-        if (Auth::check() & (int) Auth::user()->is_admin === 1) {
+
+    public function loginForm()
+    {
+        if (Auth::check() && (int) Auth::user()->is_admin === 1) {
             return redirect('/dashboard');
         }
 
         return view('admin.login');
     }
-    /**
-     * Display a listing of the resource.
-     */
+
     public function login(Request $request)
     {
-        $cred = $request->validate([
-            'email' => 'required|email',
-            'password'=> 'required',
-            ]);
+        $cred = $request->validate(['email' => 'required|email', 'password' => 'required']);
 
-        if (Auth::attempt($cred + ['id_admin' => 1])) {
+        if (Auth::attempt($cred + ['is_admin' => 1])) {
             $request->session()->regenerate();
+
             return redirect()->intended('/dashboard');
         }
 
         return back()->withInput($request->only('email'))->with('error', 'Email or password incorrect');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function logout(Request $request)
     {
         Auth::logout();
@@ -52,23 +48,18 @@ class AdminController extends Controller
         return redirect('/login');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function dashboard()
     {
-        $fmt = fn ($n) => number_format($n,0,',','.');
+        $fmt = fn ($n) => number_format((float) $n, 0, ',', '.');
 
         return view('admin.dashboard', [
-            'paidTicket' => $fmt(Booking::where('payment_status'. 'PAID')->sum('quantity')),
-            'remainingQuota' => $fmt(FixtureTicket::sum('remaining_quota')), 'revenue' => '$' .$fmt(Booking::where('payment_status', 'PAID')->sum('total_amount')),
+            'paidTickets' => $fmt(Booking::where('payment_status', 'PAID')->sum('quantity')),
+            'remainingQuota' => $fmt(FixtureTicket::sum('remaining_quota')),
+            'revenue' => '$ '.$fmt(Booking::where('payment_status', 'PAID')->sum('total_amount')),
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
- public function fixtures()
+    public function fixtures()
     {
         $now = now()->utc();
 
@@ -95,9 +86,7 @@ class AdminController extends Controller
 
         return view('admin.fixtures', compact('fixtures'));
     }
-    /**
-     * Remove the specified resource from storage.
-     */
+
     public function stadiums()
     {
         return view('admin.stadiums', [
@@ -105,7 +94,7 @@ class AdminController extends Controller
         ]);
     }
 
-        public function teams()
+    public function teams()
     {
         return view('admin.teams', ['teams' => Team::orderBy('name')->get()]);
     }
