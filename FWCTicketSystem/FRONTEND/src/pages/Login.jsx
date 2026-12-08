@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, openAdmin } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
@@ -18,7 +18,11 @@ export default function Login() {
     setError("");
     setFieldErrors({});
     try {
-      await login(form.email, form.password);
+      const u = await login(form.email, form.password);
+      if (u?.is_admin) {
+        await openAdmin();
+        return;
+      }
       navigate("/");
     } catch (err) {
       setError(err.message);

@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user, logout, openAdmin } = useAuth();
   const navigate = useNavigate();
 
   const onLogout = async () => {
@@ -24,6 +24,9 @@ export default function Layout() {
             {user ? (
               <>
                 <Link to="/my-bookings" className="hover:text-pitch transition-colors">My Bookings</Link>
+                {user.is_admin && (
+                  <button type="button" onClick={openAdmin} className="hover:text-pitch transition-colors">Admin</button>
+                )}
                 <span>{user.name}</span>
                 <button type="button" onClick={onLogout} className="hover:text-pitch transition-colors">Logout</button>
               </>

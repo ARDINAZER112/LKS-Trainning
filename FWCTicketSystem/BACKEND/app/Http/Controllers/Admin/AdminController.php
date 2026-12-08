@@ -12,6 +12,8 @@ use App\Support\Present;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use Illuminate\Support\Facades\URL;
 
 class AdminController extends Controller
 {
@@ -39,6 +41,40 @@ class AdminController extends Controller
         return back()->withInput($request->only('email'))->with('error', 'Email or password incorrect');
     }
 
+    public function ssoLink(Request $request)
+    {
+        $user = $request->user();
+
+        if ((int) $user->is_admin !== 1) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Forbidden'
+            ], 403);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'path' => URL::temporarySignedRoute(
+                    'admin.sso',
+                    now()->addMinute(),
+                    ['user' => $user->id],
+                    absolute: false
+                ),
+            ],
+        ]);
+    }
+
+    public function sso(Request $request, User $user)
+    {
+        abort_unless((int) $user->is_admin === 1, 403);
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
+
+        return redirect('/dashboard');
+    }
+
     public function logout(Request $request)
     {
         Auth::logout();
@@ -50,12 +86,12 @@ class AdminController extends Controller
 
     public function dashboard()
     {
-        $fmt = fn ($n) => number_format((float) $n, 0, ',', '.');
+        $fmt = fn($n) => number_format((float) $n, 0, ',', '.');
 
         return view('admin.dashboard', [
             'paidTickets' => $fmt(Booking::where('payment_status', 'PAID')->sum('quantity')),
             'remainingQuota' => $fmt(FixtureTicket::sum('remaining_quota')),
-            'revenue' => '$ '.$fmt(Booking::where('payment_status', 'PAID')->sum('total_amount')),
+            'revenue' => '$ ' . $fmt(Booking::where('payment_status', 'PAID')->sum('total_amount')),
         ]);
     }
 

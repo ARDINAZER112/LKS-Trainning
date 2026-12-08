@@ -1,4 +1,5 @@
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+export const BACKEND = BASE.replace(/\/api\/?$/, "");
 
 export const getToken = () => localStorage.getItem("token");
 export const getUser = () => {
@@ -6,7 +7,10 @@ export const getUser = () => {
 };
 export const saveSession = (user) => {
   localStorage.setItem("token", user.token);
-  localStorage.setItem("user", JSON.stringify({ id: user.id, name: user.name, email: user.email }));
+  localStorage.setItem("user", JSON.stringify({
+    id: user.id, name: user.name, email: user.email,
+    is_admin: Number(user.is_admin) === 1,
+  }));
 };
 export const clearSession = () => {
   localStorage.removeItem("token");
