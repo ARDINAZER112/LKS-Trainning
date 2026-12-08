@@ -35,7 +35,10 @@ export async function api(path, { method = "GET", body } = {}) {
   }
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401 && token) clearSession(); 
+    if (res.status === 401 && token) {
+      clearSession();
+      window.dispatchEvent(new Event('auth:expired'))
+    };
     throw new ApiError(res.status, json);
   }
   return json.data;

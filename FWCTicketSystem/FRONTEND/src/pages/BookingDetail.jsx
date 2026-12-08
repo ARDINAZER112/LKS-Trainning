@@ -19,7 +19,7 @@ function Countdown({ dueAt, onTimeout }) {
 
 export default function BookingDetail() {
   const { bookingId } = useParams();
-  const { data, error, loading, reload } = useFetch(`/bookings/${bookingId}`);
+  const { data, error, loading, reload } = useFetch(`/bookings/${bookingId}`, { interval: 3000 });
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState("");
   const b = data?.booking;
