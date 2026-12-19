@@ -39,8 +39,7 @@ export default function Layout() {
                   type="button"
                   data-testid="logout-trigger"
                   onClick={handleLogout}
-                  className="hover:text-pitch transition-colors"
-                >
+                  className="hover:text-pitch transition-colors">
                   Logout
                 </button>
               </>
